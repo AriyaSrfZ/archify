@@ -32,7 +32,7 @@ for (const lang of ['en', 'zh']) {
     assert.equal(nodes(article).filter(node => node.tagName === 'h1').length, 1);
 
     const visible = text(article);
-    for (const tool of ['Mermaid', 'draw.io', 'Excalidraw', 'PlantUML', 'D2', 'LikeC4', 'Eraser.io']) assert.ok(visible.includes(tool), `${lang}: ${tool}`);
+    for (const tool of ['Mermaid', 'beautiful-mermaid', 'draw.io', 'Excalidraw', 'PlantUML', 'D2', 'LikeC4', 'Eraser.io']) assert.ok(visible.includes(tool), `${lang}: ${tool}`);
     if (lang === 'zh') assert.ok(visible.includes('ProcessOn'), 'zh: ProcessOn');
     assert.match(visible, lang === 'en' ? /short answer/i : /先说结论/);
     assert.match(visible, lang === 'en' ? /not a lossless converter|not a Mermaid parser/i : /不是无损转换/);
@@ -55,9 +55,19 @@ for (const lang of ['en', 'zh']) {
     for (const row of dimensions) {
       assert.equal(nodes(row).filter(node => node.tagName === 'td' && text(node).trim()).length, tools.length + 1);
     }
+    const prEvidenceRow = dimensions.find(row => /PR/.test(text(nodes(row).filter(node => node.tagName === 'td')[0])));
+    assert.ok(prEvidenceRow, `${lang}: PR evidence row`);
+    const prEvidenceCells = nodes(prEvidenceRow).filter(node => node.tagName === 'td').map(cell => text(cell).trim());
+    for (const option of ['auto', 'compare', 'code-analysis', 'ts', 'py', 'java', 'kotlin']) {
+      assert.ok(prEvidenceCells[4].includes(option), `${lang}: Archify PR cell includes ${option}`);
+    }
+    if (lang === 'zh') {
+      assert.ok(prEvidenceCells[5].includes('版本快照'), 'zh: ProcessOn PR cell keeps its review guidance');
+    }
     for (const term of ['Git diff', 'Dagre', 'ELK', 'TALA', 'CLI', 'GitHub README', 'PR']) {
       assert.ok(text(engineering).includes(term), `${lang}: ${term}`);
     }
+    assert.doesNotMatch(text(engineering), /另装 TALA|separately installed TALA/i, `${lang}: TALA is bundled in D2 v0.9.0+`);
     const layoutAdvice = nodes(article).find(node => node.tagName === 'p' && text(node).includes('ELK'));
     assert.match(text(layoutAdvice), lang === 'en' ? /host version.*keep Mermaid/ : /宿主版本.*保留 Mermaid/);
 
